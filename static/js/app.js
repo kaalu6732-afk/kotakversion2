@@ -1,5 +1,5 @@
 /**
- * Application Bootstrap: hydrates state from Python SQLite API, registers screens & PWA SW.
+ * Application Bootstrap: hydrates state, registers video-matched routes & PWA SW.
  */
 import { api } from './api.js';
 import { createRouter } from './router.js';
@@ -19,13 +19,13 @@ const APP_STATE = {
   activeRoute: 'login',
   historyStack: [],
   navDirection: 'forward',
-  mpin: '1234',
+  mpin: '123456',
   language: 'en',
   theme: 'light',
   dailyLimit: 100000,
   spentToday: 6250,
   autoLockSeconds: 90,
-  user: { name: 'Aarav Sharma', initials: 'AS', phone: '', email: '', crn: '', primaryUpi: '', upiIds: [], notifPrefs: {} },
+  user: { name: 'Aarav Sharma', initials: 'AS', phone: '', email: '', crn: '538471044', primaryUpi: '', upiIds: [], notifPrefs: {} },
   accounts: [],
   contacts: [],
   transactions: [],
@@ -128,7 +128,7 @@ const ctx = {
 
 const authScreens = createAuthScreens(ctx);
 const historyScreens = createHistoryScreen(ctx);
-const homeScreens = createHomeScreen(ctx, historyScreens.renderTxRowHtml, historyScreens.bindTxClicks);
+const homeScreens = createHomeScreen(ctx, historyScreens.renderTxRowHtml, historyScreens.bindTxClicks, historyScreens.openStatementTypeSheet);
 const payScreens = createPayScreens(ctx);
 const billsScreens = createBillsScreen(ctx);
 const cardsScreens = createCardsScreen(ctx);
@@ -138,6 +138,11 @@ const profileScreens = createProfileScreen(ctx);
 ctx.router = createRouter(APP_STATE, {
   login: authScreens.renderLogin,
   home: homeScreens.renderHome,
+  overview: homeScreens.renderOverview,
+  statement: historyScreens.renderStatement,
+  fdrd: moneyScreens.renderMoney,
+  invest: moneyScreens.renderMoney,
+  money: moneyScreens.renderMoney,
   scan: payScreens.renderScan,
   pay: payScreens.renderPay,
   amount: payScreens.renderAmount,
@@ -148,11 +153,10 @@ ctx.router = createRouter(APP_STATE, {
   bills: billsScreens.renderBills,
   history: historyScreens.renderHistory,
   cards: cardsScreens.renderCards,
-  money: moneyScreens.renderMoney,
+  menu: profileScreens.renderProfile,
   profile: profileScreens.renderProfile,
 });
 
-// Wire global shell controls
 document.getElementById('sheet-backdrop').addEventListener('click', (e) => {
   if (e.target.id === 'sheet-backdrop') closeSheet();
 });
@@ -169,7 +173,7 @@ document.getElementById('side-theme-btn').onclick = ctx.toggleTheme;
 document.getElementById('side-reset-btn').onclick = async () => {
   const res = await api.resetDemo();
   hydrateState(res.state);
-  showToast('Demo SQLite database reset', 'info');
+  showToast('Demo data reset', 'info');
   ctx.router.renderCurrent();
 };
 
@@ -206,12 +210,12 @@ function updateClock() {
     const res = await api.getState();
     hydrateState(res.state);
   } catch (err) {
-    showToast('Run python server.py to enable SQLite persistence', 'error');
+    showToast('Using offline demo storage', 'info');
   }
   APP_STATE.activeRoute = 'login';
   window.location.hash = '#/login';
   ctx.router.renderCurrent();
   setTimeout(() => {
     document.getElementById('splash-overlay').classList.add('hidden');
-  }, 1150);
+  }, 1100);
 })();

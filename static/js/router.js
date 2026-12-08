@@ -1,9 +1,9 @@
 /**
- * Hash-based router with directional slide animations and bottom tab synchronization.
+ * Hash-based router matching Kotak811 5-tab bar (Home, FD/RD, Scan QR, Invest, Menu).
  */
 import { t } from './ui.js';
 
-const NO_TABBAR_ROUTES = ['login', 'scan', 'amount', 'pin', 'processing', 'result'];
+const NO_TABBAR_ROUTES = ['login', 'overview', 'statement', 'scan', 'amount', 'pin', 'processing', 'result'];
 
 export function createRouter(state, renderers) {
   function updateChrome(route) {
@@ -16,11 +16,16 @@ export function createRouter(state, renderers) {
     tabbar.classList.toggle('hidden', hideTabs);
     host.classList.toggle('no-tabbar', hideTabs);
     gestureBar.classList.toggle('no-tabbar', hideTabs);
-    statusBar.classList.toggle('status-light', route === 'home');
+
+    statusBar.classList.remove('status-white', 'status-red');
+    if (route === 'login') statusBar.classList.add('status-white');
+    if (route === 'overview') statusBar.classList.add('status-red');
 
     document.querySelectorAll('.tab-item').forEach((btn) => {
       const tab = btn.dataset.tab;
-      const isActive = tab === route || (tab === 'pay' && ['request', 'bills'].includes(route));
+      const isActive =
+        tab === route ||
+        (tab === 'home' && ['history', 'pay', 'request', 'bills', 'cards'].includes(route));
       btn.classList.toggle('active', isActive);
       const span = btn.querySelector('[data-i18n]');
       if (span) span.textContent = t(state, span.dataset.i18n);

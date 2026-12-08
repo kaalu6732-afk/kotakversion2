@@ -10,5 +10,5 @@ python server.py
 ```
 Then open `http://localhost:8080` on desktop (or the LAN URL printed in the terminal on your phone).
 
-- **Demo MPIN:** `1234`
+- **Demo MPIN:** `123456`
 - **UPI PIN:** Any 4–6 digits

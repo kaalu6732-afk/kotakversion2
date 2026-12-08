@@ -410,11 +410,11 @@ export function createPayScreens(ctx) {
             ${[0, 1, 2, 3, 4, 5].map((i) => `<div class="pin-dot ${i < enteredUpiPin.length ? 'filled' : ''}"></div>`).join('')}
           </div>
         </div>
-        <div class="keypad">
-          ${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button class="key-btn" data-upipin="${n}">${n}</button>`).join('')}
-          <button class="key-btn key-action" data-upipin="del">⌫</button>
-          <button class="key-btn" data-upipin="0">0</button>
-          <button class="key-btn key-submit" id="submit-upi-pin-btn">✓</button>
+        <div class="keypad-minimal">
+          ${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button class="key-clean" data-upipin="${n}">${n}</button>`).join('')}
+          <button class="key-clean key-sm" data-upipin="del">⌫</button>
+          <button class="key-clean" data-upipin="0">0</button>
+          <button class="key-clean key-ok" id="submit-upi-pin-btn">✓</button>
         </div>
       </div>
     `;

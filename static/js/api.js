@@ -4,11 +4,11 @@
  * 2. Falls back seamlessly to browser localStorage when hosted statically (e.g. GitHub Pages).
  */
 
-const STORAGE_KEY = 'kotak811_demo_state_v1';
+const STORAGE_KEY = 'kotak811_demo_state_v2';
 
 function getDefaultState() {
   return {
-    mpin: '1234',
+    mpin: '123456',
     language: 'en',
     theme: 'light',
     dailyLimit: 100000,
@@ -19,14 +19,14 @@ function getDefaultState() {
       initials: 'AS',
       phone: '+91 98204 55192',
       email: 'aarav.sharma@example.com',
-      crn: 'CRN 48291044',
-      primaryUpi: 'aarav.sharma@kotak',
-      upiIds: ['aarav.sharma@kotak', '9820455192@kotak811', 'aarav811@okkotak'],
+      crn: '538471044',
+      primaryUpi: 'aarav.7950@kotakbank',
+      upiIds: ['aarav.7950@kotakbank', '9820455192@kotak811', 'aarav811@okkotak'],
       notifPrefs: { upiAlerts: true, billReminders: true, offers: false, securityAlerts: true },
     },
     accounts: [
-      { id: 'acc_sav', name: 'Kotak 811 Edge Savings', masked: 'XXXX XXXX 4821', number: '3912004821', ifsc: 'KKBK0000958', branch: 'Bandra Kurla Complex, Mumbai', balance: 84650.75, isPrimary: true },
-      { id: 'acc_salary', name: 'Kotak Privy League Account', masked: 'XXXX XXXX 9104', number: '7741009104', ifsc: 'KKBK0000631', branch: 'Nariman Point, Mumbai', balance: 215400.00, isPrimary: false },
+      { id: 'acc_sav', name: 'Kotak 811 Edge Savings', shortCode: 'KOTAK811 X4821', masked: 'XXXX XXXX 4821', number: '3846564821', ifsc: 'KKBK0000958', branch: 'Bandra Kurla Complex, Mumbai', balance: 84650.75, isPrimary: true },
+      { id: 'acc_salary', name: 'Kotak Privy League Account', shortCode: 'PRIVY X9104', masked: 'XXXX XXXX 9104', number: '7741009104', ifsc: 'KKBK0000631', branch: 'Nariman Point, Mumbai', balance: 215400.00, isPrimary: false },
     ],
     contacts: [
       { id: 'c1', name: 'Priya Nair', phone: '+91 98192 11402', upi: 'priya.nair@kotak', color: '#003874' },
@@ -147,7 +147,7 @@ export const api = {
     try { return await callServer('api/auth/mpin', { method: 'POST', body: JSON.stringify({ mpin }) }); }
     catch (e) {
       if (!useLocalFallback) throw e;
-      if (!/^\d{4}$/.test(mpin)) throw new Error('MPIN must be 4 digits');
+      if (!/^\d{6}$/.test(mpin)) throw new Error('MPIN must be 6 digits');
       return localFallback((s) => { s.mpin = mpin; return { ok: true, mpin }; });
     }
   },

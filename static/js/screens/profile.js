@@ -1,5 +1,5 @@
 /**
- * Screen 10: Profile & Settings
+ * Screen 10: Menu & Settings Hub (Quick links to Pay, Request, Cards, History + Preferences)
  */
 import { api } from '../api.js';
 import { iconSvg } from '../icons.js';
@@ -8,14 +8,14 @@ import { closeSheet, escapeHtml, formatINR, openSheet, showToast, t } from '../u
 export function createProfileScreen(ctx) {
   function openAddUpiSheet() {
     openSheet(`
-      <h3 style="margin:0 0 10px; color:var(--kotak-blue);">Create UPI ID</h3>
+      <h3 style="margin:0 0 10px;">Create UPI ID</h3>
       <div class="field-group"><label class="field-label">Handle prefix</label><input class="input" id="new-upi-prefix" placeholder="e.g. aarav.pay" /></div>
-      <button class="btn btn-primary btn-block" id="save-new-upi-btn">Add @kotak UPI ID</button>
+      <button class="btn btn-primary btn-block" id="save-new-upi-btn">Add @kotakbank UPI ID</button>
     `);
     document.getElementById('save-new-upi-btn').onclick = async () => {
       const prefix = (document.getElementById('new-upi-prefix').value || '').trim().toLowerCase();
       if (!/^[a-z0-9._-]{3,}$/.test(prefix)) { showToast('Use at least 3 alphanumeric characters', 'error'); return; }
-      const full = prefix + '@kotak';
+      const full = prefix + '@kotakbank';
       const res = await api.updateProfile({ primaryUpi: full });
       ctx.hydrateState(res.state);
       closeSheet();
@@ -26,8 +26,8 @@ export function createProfileScreen(ctx) {
 
   function openChangeMpinSheet() {
     openSheet(`
-      <h3 style="margin:0 0 10px; color:var(--kotak-blue);">Change MPIN</h3>
-      <div class="field-group"><label class="field-label">New 4-Digit MPIN</label><input class="input" id="chg-mpin-inp" maxlength="4" inputmode="numeric" placeholder="4 digits" /></div>
+      <h3 style="margin:0 0 10px;">Change MPIN</h3>
+      <div class="field-group"><label class="field-label">New 6-Digit MPIN</label><input class="input" id="chg-mpin-inp" maxlength="6" inputmode="numeric" placeholder="6 digits" /></div>
       <button class="btn btn-primary btn-block" id="apply-mpin-btn">Save MPIN</button>
     `);
     document.getElementById('apply-mpin-btn').onclick = async () => {
@@ -55,30 +55,26 @@ export function createProfileScreen(ctx) {
         <button class="icon-btn" id="prof-theme-btn" aria-label="Toggle theme">${iconSvg(state.theme === 'dark' ? 'sun' : 'moon', 18)}</button>
       </div>
       <div class="px">
-        <div class="card flex-gap-12">
+        <div class="card flex-gap-12" id="menu-profile-card" style="cursor:pointer;">
           <div class="avatar avatar-lg" style="background:var(--kotak-red);">${u.initials}</div>
           <div style="flex:1; min-width:0;">
             <div style="font-size:16px; font-weight:700;">${escapeHtml(u.name)}</div>
-            <div style="font-size:12.5px; color:var(--text-secondary);">${escapeHtml(u.phone)} &bull; ${u.crn}</div>
+            <div style="font-size:12.5px; color:var(--text-secondary);">${escapeHtml(u.phone)} &bull; CRN ${escapeHtml(u.crn)}</div>
             <div style="font-size:12px; color:var(--kotak-blue); font-weight:600; margin-top:2px;">${escapeHtml(u.primaryUpi)}</div>
           </div>
+          <span style="color:var(--text-muted);">${iconSvg('chevron', 18)}</span>
+        </div>
+
+        <div class="card mt-12" style="padding:0; overflow:hidden;">
+          <div class="activity-row" data-menu-nav="pay"><div class="activity-icon-box">${iconSvg('user', 18)}</div><span style="flex:1;font-size:14px;font-weight:600;">Pay Contact / UPI / Bank</span>${iconSvg('chevron', 18)}</div>
+          <div class="activity-row" data-menu-nav="request"><div class="activity-icon-box">${iconSvg('request', 18)}</div><span style="flex:1;font-size:14px;font-weight:600;">Request Money</span>${iconSvg('chevron', 18)}</div>
+          <div class="activity-row" data-menu-nav="bills"><div class="activity-icon-box">${iconSvg('rupee', 18)}</div><span style="flex:1;font-size:14px;font-weight:600;">Recharge &amp; Bill Pay</span>${iconSvg('chevron', 18)}</div>
+          <div class="activity-row" data-menu-nav="cards"><div class="activity-icon-box">${iconSvg('checkbook', 18)}</div><span style="flex:1;font-size:14px;font-weight:600;">Credit &amp; Debit Cards</span>${iconSvg('chevron', 18)}</div>
+          <div class="activity-row" data-menu-nav="history"><div class="activity-icon-box">${iconSvg('bill', 18)}</div><span style="flex:1;font-size:14px;font-weight:600;">Transactions &amp; Statements</span>${iconSvg('chevron', 18)}</div>
         </div>
 
         <div class="card mt-16">
-          <div class="flex-between mb-12">
-            <div style="font-size:14px; font-weight:700; color:var(--kotak-blue);">Linked Bank Accounts</div>
-            <button class="link-btn" id="sync-acc-btn" style="font-size:12px;">Sync</button>
-          </div>
-          ${state.accounts.map((a) => `
-            <div class="flex-between" style="padding:8px 0; border-bottom:1px solid var(--divider);">
-              <div><div style="font-size:13.5px; font-weight:600;">${escapeHtml(a.name)}</div><div style="font-size:11.5px; color:var(--text-muted);">${a.masked} &bull; ${a.ifsc}</div></div>
-              ${a.isPrimary ? '<span style="font-size:11px;font-weight:700;color:var(--color-credit);background:var(--color-credit-bg);padding:3px 8px;border-radius:999px;">Primary</span>' : ''}
-            </div>
-          `).join('')}
-        </div>
-
-        <div class="card mt-16">
-          <div style="font-size:14px; font-weight:700; color:var(--kotak-blue); margin-bottom:8px;">Manage UPI IDs</div>
+          <div style="font-size:14px; font-weight:700; margin-bottom:8px;">Manage UPI IDs</div>
           <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px;">
             ${u.upiIds.map((id) => `<button class="chip ${id === u.primaryUpi ? 'active' : ''}" data-pick-upi="${escapeHtml(id)}">${escapeHtml(id)} ${id === u.primaryUpi ? '✓' : ''}</button>`).join('')}
           </div>
@@ -86,7 +82,7 @@ export function createProfileScreen(ctx) {
         </div>
 
         <div class="card mt-16">
-          <div style="font-size:14px; font-weight:700; color:var(--kotak-blue); margin-bottom:10px;">Security &amp; Preferences</div>
+          <div style="font-size:14px; font-weight:700; margin-bottom:10px;">Security &amp; Preferences</div>
 
           <div class="flex-between" id="open-chg-mpin" style="padding:10px 0; border-bottom:1px solid var(--divider); cursor:pointer;">
             <div><div style="font-size:14px; font-weight:600;">Change Login MPIN</div><div style="font-size:12px; color:var(--text-muted);">Current MPIN: ${state.mpin}</div></div>
@@ -114,11 +110,6 @@ export function createProfileScreen(ctx) {
             </div>
           </div>
 
-          <div class="flex-between" style="padding:10px 0; border-bottom:1px solid var(--divider);">
-            <div><div style="font-size:14px; font-weight:600;">UPI &amp; Bill Notifications</div><div style="font-size:12px; color:var(--text-muted);">Instant alerts on credit/debit</div></div>
-            <button class="switch ${u.notifPrefs.upiAlerts ? 'on' : ''}" id="prof-notif-switch"></button>
-          </div>
-
           <div class="flex-between" style="padding:10px 0;">
             <div><div style="font-size:14px; font-weight:600;">Inactivity Auto-Lock</div><div style="font-size:12px; color:var(--text-muted);">Auto-locks after ${state.autoLockSeconds}s idle</div></div>
             <button class="btn btn-outline btn-sm" id="test-autolock-btn">Lock Now</button>
@@ -130,9 +121,10 @@ export function createProfileScreen(ctx) {
       </div>
     `;
 
+    document.getElementById('menu-profile-card').onclick = () => ctx.router.navigate('overview');
+    host.querySelectorAll('[data-menu-nav]').forEach((r) => { r.onclick = () => ctx.router.navigate(r.dataset.menuNav); });
     document.getElementById('prof-theme-btn').onclick = ctx.toggleTheme;
     document.getElementById('prof-dark-switch').onclick = ctx.toggleTheme;
-    document.getElementById('sync-acc-btn').onclick = () => showToast('All Kotak accounts synced via NPCI', 'info');
     document.getElementById('add-upi-btn').onclick = openAddUpiSheet;
     document.getElementById('open-chg-mpin').onclick = openChangeMpinSheet;
     document.getElementById('test-autolock-btn').onclick = () => document.getElementById('autolock-overlay').classList.remove('hidden');
@@ -164,12 +156,6 @@ export function createProfileScreen(ctx) {
         ctx.router.renderCurrent();
       };
     });
-
-    document.getElementById('prof-notif-switch').onclick = async () => {
-      const res = await api.updateProfile({ upiAlerts: !u.notifPrefs.upiAlerts });
-      ctx.hydrateState(res.state);
-      ctx.router.renderCurrent();
-    };
   }
 
   return { renderProfile };

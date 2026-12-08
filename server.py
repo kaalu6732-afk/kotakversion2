@@ -24,7 +24,7 @@ PORT = int(os.environ.get("PORT", "8080"))
 def get_initial_state() -> dict:
     """Return clean initial mock banking state for the demo."""
     return {
-        "mpin": "1234",
+        "mpin": "123456",
         "language": "en",
         "theme": "light",
         "dailyLimit": 100000,
@@ -35,10 +35,10 @@ def get_initial_state() -> dict:
             "initials": "AS",
             "phone": "+91 98204 55192",
             "email": "aarav.sharma@example.com",
-            "crn": "CRN 48291044",
-            "primaryUpi": "aarav.sharma@kotak",
+            "crn": "538471044",
+            "primaryUpi": "aarav.7950@kotakbank",
             "upiIds": [
-                "aarav.sharma@kotak",
+                "aarav.7950@kotakbank",
                 "9820455192@kotak811",
                 "aarav811@okkotak",
             ],
@@ -53,8 +53,9 @@ def get_initial_state() -> dict:
             {
                 "id": "acc_sav",
                 "name": "Kotak 811 Edge Savings",
+                "shortCode": "KOTAK811 X4821",
                 "masked": "XXXX XXXX 4821",
-                "number": "3912004821",
+                "number": "3846564821",
                 "ifsc": "KKBK0000958",
                 "branch": "Bandra Kurla Complex, Mumbai",
                 "balance": 84650.75,
@@ -328,8 +329,8 @@ class KotakAppHandler(SimpleHTTPRequestHandler):
 
         if parsed.path == "/api/auth/mpin":
             new_mpin = str(body.get("mpin", "")).strip()
-            if not (len(new_mpin) == 4 and new_mpin.isdigit()):
-                self._send_json({"ok": False, "error": "MPIN must be 4 digits"}, 400)
+            if not (len(new_mpin) == 6 and new_mpin.isdigit()):
+                self._send_json({"ok": False, "error": "MPIN must be 6 digits"}, 400)
                 return
             state["mpin"] = new_mpin
             save_state(state)

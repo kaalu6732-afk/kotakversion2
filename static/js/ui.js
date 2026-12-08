@@ -4,29 +4,13 @@
 
 export const I18N = {
   en: {
-    tab_home: 'Home', tab_pay: 'Pay', tab_cards: 'Cards', tab_money: 'Money', tab_profile: 'Profile',
-    greeting: 'Welcome back,',
-    tap_balance: 'Tap to view balance',
-    hide_balance: 'Hide balance',
-    quick_actions: 'Quick Actions',
-    people: 'People',
-    recent_tx: 'Recent Transactions',
-    view_all: 'View All',
-    offers: 'Offers & Cashback',
-    settings_title: 'Profile & Settings',
+    tab_home: 'Home', tab_fdrd: 'FD/RD', tab_scan: 'Scan QR', tab_invest: 'Invest', tab_menu: 'Menu',
+    settings_title: 'Menu & Settings',
     demo_note: 'Demo only, not affiliated with Kotak Mahindra Bank'
   },
   hi: {
-    tab_home: 'होम', tab_pay: 'पे', tab_cards: 'कार्ड्स', tab_money: 'मनी', tab_profile: 'प्रोफ़ाइल',
-    greeting: 'नमस्ते,',
-    tap_balance: 'बैलेंस देखने के लिए टैप करें',
-    hide_balance: 'बैलेंस छुपाएं',
-    quick_actions: 'त्वरित सेवाएं',
-    people: 'संपर्क',
-    recent_tx: 'हाल के लेन-देन',
-    view_all: 'सभी देखें',
-    offers: 'ऑफ़र और कैशबैक',
-    settings_title: 'प्रोफ़ाइल और सेटिंग्स',
+    tab_home: 'होम', tab_fdrd: 'FD/RD', tab_scan: 'स्कैन QR', tab_invest: 'निवेश', tab_menu: 'मेनू',
+    settings_title: 'मेनू और सेटिंग्स',
     demo_note: 'केवल डेमो, कोटक महिंद्रा बैंक से संबद्ध नहीं'
   }
 };
@@ -68,6 +52,13 @@ export function validateIFSC(ifsc) {
   return /^[A-Z]{4}0[A-Z0-9]{6}$/.test((ifsc || '').trim().toUpperCase());
 }
 
+export function copyText(text, label = 'Copied') {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(String(text)).catch(() => {});
+  }
+  showToast(`${label}: ${text}`, 'success');
+}
+
 export function showToast(message, type = 'info') {
   const container = document.getElementById('toast-container');
   const el = document.createElement('div');
@@ -78,7 +69,7 @@ export function showToast(message, type = 'info') {
     el.style.opacity = '0';
     el.style.transition = 'opacity 0.2s ease';
     setTimeout(() => el.remove(), 220);
-  }, 2600);
+  }, 2500);
 }
 
 export function openSheet(html) {
