@@ -111,7 +111,7 @@ async function callServer(url, options = {}) {
     ...options,
   });
   const contentType = res.headers.get('content-type') || '';
-  if (!contentType.includes('application/json')) {
+  if (res.status === 404 || !contentType.includes('application/json')) {
     useLocalFallback = true;
     throw new Error('FALLBACK');
   }
