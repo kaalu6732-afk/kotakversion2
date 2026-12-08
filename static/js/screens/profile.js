@@ -110,9 +110,14 @@ export function createProfileScreen(ctx) {
             </div>
           </div>
 
-          <div class="flex-between" style="padding:10px 0;">
+          <div class="flex-between" style="padding:10px 0; border-bottom:1px solid var(--divider);">
             <div><div style="font-size:14px; font-weight:600;">Inactivity Auto-Lock</div><div style="font-size:12px; color:var(--text-muted);">Auto-locks after ${state.autoLockSeconds}s idle</div></div>
             <button class="btn btn-outline btn-sm" id="test-autolock-btn">Lock Now</button>
+          </div>
+
+          <div class="flex-between" id="open-studio-row" style="padding:10px 0; cursor:pointer;">
+            <div><div style="font-size:14px; font-weight:600;">Statement &amp; Account Studio</div><div style="font-size:12px; color:var(--text-muted);">Customize name, A/c no, balance &amp; statements</div></div>
+            ${iconSvg('chevron', 18)}
           </div>
         </div>
 
@@ -128,6 +133,7 @@ export function createProfileScreen(ctx) {
     document.getElementById('add-upi-btn').onclick = openAddUpiSheet;
     document.getElementById('open-chg-mpin').onclick = openChangeMpinSheet;
     document.getElementById('test-autolock-btn').onclick = () => document.getElementById('autolock-overlay').classList.remove('hidden');
+    document.getElementById('open-studio-row').onclick = () => ctx.router.navigate('editor');
     document.getElementById('logout-btn').onclick = ctx.logout;
 
     host.querySelectorAll('[data-pick-upi]').forEach((b) => {

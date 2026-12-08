@@ -52,7 +52,7 @@ export function createHomeScreen(ctx, renderTxRowHtml, bindTxClicks, openStateme
           <button class="icon-btn" id="ov-close-btn" style="color:#fff;" aria-label="Close">${iconSvg('down', 22)}</button>
           <span style="width:40px;"></span>
         </div>
-        <div style="font-size:11px; letter-spacing:1px; font-weight:700; opacity:0.9; margin-top:6px;">KOTAK811 ACCOUNT</div>
+        <div id="ov-secret-title" style="font-size:11px; letter-spacing:1px; font-weight:700; opacity:0.9; margin-top:6px;">KOTAK811 ACCOUNT</div>
         <h2 style="margin:6px 0 0; font-family:var(--font-display); font-size:22px; font-weight:700;">${escapeHtml(u.name)}</h2>
       </div>
 
@@ -92,6 +92,7 @@ export function createHomeScreen(ctx, renderTxRowHtml, bindTxClicks, openStateme
     `;
 
     document.getElementById('ov-close-btn').onclick = ctx.router.goBack;
+    document.getElementById('ov-secret-title').ondblclick = () => ctx.router.navigate('editor');
     document.getElementById('ov-view-qr').onclick = () => { state.flow.scanTab = 'myqr'; ctx.router.navigate('scan'); };
     document.getElementById('ov-crn-btn').onclick = () => {
       if (!revealCrn) { revealCrn = true; ctx.router.renderCurrent(); }
@@ -132,7 +133,7 @@ export function createHomeScreen(ctx, renderTxRowHtml, bindTxClicks, openStateme
 
       ${activeHomeCat === 'Bank' ? `
         <div class="k811-balance-hero">
-          <div class="k811-acc-tag">${escapeHtml(acc.shortCode || ('KOTAK811 X' + acc.number.slice(-4)))}</div>
+          <div class="k811-acc-tag" id="home-acc-tag">${escapeHtml(acc.shortCode || ('KOTAK811 X' + acc.number.slice(-4)))}</div>
           <div class="k811-balance-num" id="home-bal-toggle">
             ${state.balanceVisible ? formatINR(acc.balance, false) : '₹ ••••'}
           </div>
@@ -284,6 +285,7 @@ export function createHomeScreen(ctx, renderTxRowHtml, bindTxClicks, openStateme
     document.getElementById('home-search-btn').onclick = () => ctx.router.navigate('history');
 
     if (activeHomeCat === 'Bank') {
+      document.getElementById('home-acc-tag').ondblclick = () => ctx.router.navigate('editor');
       document.getElementById('home-bal-toggle').onclick = () => { state.balanceVisible = !state.balanceVisible; ctx.router.renderCurrent(); };
       const brk = document.getElementById('view-breakup-btn');
       if (brk) brk.onclick = () => ctx.router.navigate('overview');

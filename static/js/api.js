@@ -258,6 +258,91 @@ export const api = {
       });
     }
   },
+  async saveAccountDetails(payload) {
+    try { return await callServer('api/editor/account', { method: 'POST', body: JSON.stringify(payload) }); }
+    catch (e) {
+      if (!useLocalFallback) throw e;
+      return localFallback((s) => {
+        const u = s.user;
+        const acc = s.accounts[0];
+        if (payload.name && payload.name.trim()) {
+          u.name = payload.name.trim();
+          u.initials = u.name.split(/\s+/).slice(0, 2).map((p) => p[0].toUpperCase()).join('') || 'U';
+        }
+        if (payload.crn && payload.crn.trim()) u.crn = payload.crn.trim();
+        if (payload.accountNumber && payload.accountNumber.trim()) {
+          const num = payload.accountNumber.trim();
+          acc.number = num;
+          acc.masked = `XXXX XXXX ${num.slice(-4)}`;
+          acc.shortCode = `KOTAK811 X${num.slice(-4)}`;
+        }
+        if (payload.ifsc && payload.ifsc.trim()) acc.ifsc = payload.ifsc.trim().toUpperCase();
+        if (payload.branch && payload.branch.trim()) acc.branch = payload.branch.trim();
+        if (payload.upi && payload.upi.trim()) {
+          u.primaryUpi = payload.upi.trim();
+          if (!u.upiIds.includes(u.primaryUpi)) u.upiIds.unshift(u.primaryUpi);
+        }
+        if ('balance' in payload && payload.balance !== '') acc.balance = +(Number(payload.balance) || 0).toFixed(2);
+        if (s.cards && s.cards[0]) {
+          const cc = s.cards[0];
+          if (payload.cardNumber && payload.cardNumber.trim()) {
+            const cnum = payload.cardNumber.trim();
+            cc.fullNumber = cnum;
+            const digits = cnum.replace(/\D/g, '');
+            cc.masked = digits.length >= 8 ? `${digits.slice(0, 4)}  XXXX  XXXX  ${digits.slice(-4)}` : cnum;
+          }
+          if ('cardOutstanding' in payload && payload.cardOutstanding !== '') cc.outstanding = +(Number(payload.cardOutstanding) || 0).toFixed(2);
+        }
+        return { ok: true, state: s };
+      });
+    }
+  },
+  async saveTransaction(payload) {
+    try { return await callServer('api/editor/tx/save', { method: 'POST', body: JSON.stringify(payload) }); }
+    catch (e) {
+      if (!useLocalFallback) throw e;
+      return localFallback((s) => {
+        const amt = +(Number(payload.amount) || 0).toFixed(2);
+        if (amt <= 0) throw new Error('Amount must be greater than ₹0');
+        const txType = payload.type === 'credit' ? 'credit' : 'debit';
+        const txObj = {
+          id: payload.id || 'tx_' + Date.now(),
+          title: (payload.title || 'Transaction').trim(),
+          upi: (payload.upi || 'kotak@upi').trim(),
+          type: txType,
+          category: payload.category || (txType === 'credit' ? 'Received' : 'Sent'),
+          amount: amt,
+          dateGroup: (payload.dateGroup || 'Today').trim(),
+          time: (payload.time || 'Today, 12:00 PM').trim(),
+          utr: (payload.utr || ('S' + Math.floor(10000000 + Math.random() * 89999999))).trim(),
+          accountId: payload.accountId || 'acc_sav',
+          note: (payload.note || '').trim(),
+          status: 'SUCCESS',
+          disputed: !!payload.disputed,
+        };
+        const idx = s.transactions.findIndex((t) => t.id === payload.id);
+        if (idx >= 0) s.transactions[idx] = txObj;
+        else {
+          s.transactions.unshift(txObj);
+          if (payload.adjustBalance) {
+            const acc = s.accounts[0];
+            acc.balance = +(txType === 'credit' ? acc.balance + amt : Math.max(0, acc.balance - amt)).toFixed(2);
+          }
+        }
+        return { ok: true, state: s };
+      });
+    }
+  },
+  async deleteTransaction(id) {
+    try { return await callServer('api/editor/tx/delete', { method: 'POST', body: JSON.stringify({ id }) }); }
+    catch (e) {
+      if (!useLocalFallback) throw e;
+      return localFallback((s) => {
+        s.transactions = s.transactions.filter((t) => t.id !== id);
+        return { ok: true, state: s };
+      });
+    }
+  },
   async resetDemo() {
     try { return await callServer('api/reset', { method: 'POST', body: '{}' }); }
     catch (e) {

@@ -3,7 +3,7 @@
  */
 import { t } from './ui.js';
 
-const NO_TABBAR_ROUTES = ['login', 'overview', 'statement', 'scan', 'amount', 'pin', 'processing', 'result'];
+const NO_TABBAR_ROUTES = ['login', 'overview', 'statement', 'editor', 'scan', 'amount', 'pin', 'processing', 'result'];
 
 export function createRouter(state, renderers) {
   function updateChrome(route) {

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kotak811-demo-v1';
+const CACHE_NAME = 'kotak811-demo-v3';
 const ASSETS = [
   './',
   './index.html',

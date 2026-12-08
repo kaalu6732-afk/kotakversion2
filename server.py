@@ -512,6 +512,85 @@ class KotakAppHandler(SimpleHTTPRequestHandler):
             self._send_json({"ok": True, "state": state})
             return
 
+        if parsed.path == "/api/editor/account":
+            u = state["user"]
+            acc = state["accounts"][0]
+            if "name" in body and str(body["name"]).strip():
+                u["name"] = str(body["name"]).strip()
+                parts = u["name"].split()
+                u["initials"] = "".join(p[0].upper() for p in parts[:2]) or "U"
+            if "crn" in body and str(body["crn"]).strip():
+                u["crn"] = str(body["crn"]).strip()
+            if "accountNumber" in body and str(body["accountNumber"]).strip():
+                num = str(body["accountNumber"]).strip()
+                acc["number"] = num
+                acc["masked"] = f"XXXX XXXX {num[-4:]}"
+                acc["shortCode"] = f"KOTAK811 X{num[-4:]}"
+            if "ifsc" in body and str(body["ifsc"]).strip():
+                acc["ifsc"] = str(body["ifsc"]).strip().upper()
+            if "branch" in body and str(body["branch"]).strip():
+                acc["branch"] = str(body["branch"]).strip()
+            if "upi" in body and str(body["upi"]).strip():
+                upi = str(body["upi"]).strip()
+                u["primaryUpi"] = upi
+                if upi not in u["upiIds"]:
+                    u["upiIds"].insert(0, upi)
+            if "balance" in body:
+                acc["balance"] = round(float(body["balance"] or 0), 2)
+            if state.get("cards"):
+                cc = state["cards"][0]
+                if "cardNumber" in body and str(body["cardNumber"]).strip():
+                    cnum = str(body["cardNumber"]).strip()
+                    cc["fullNumber"] = cnum
+                    digits = "".join(ch for ch in cnum if ch.isdigit())
+                    cc["masked"] = f"{digits[:4]}  XXXX  XXXX  {digits[-4:]}" if len(digits) >= 8 else cnum
+                if "cardOutstanding" in body:
+                    cc["outstanding"] = round(float(body["cardOutstanding"] or 0), 2)
+            save_state(state)
+            self._send_json({"ok": True, "state": state})
+            return
+
+        if parsed.path == "/api/editor/tx/save":
+            tx_id = body.get("id")
+            tx_type = "credit" if body.get("type") == "credit" else "debit"
+            amt = round(float(body.get("amount", 0) or 0), 2)
+            if amt <= 0:
+                self._send_json({"ok": False, "error": "Amount must be greater than 0"}, 400)
+                return
+            payload_tx = {
+                "id": tx_id or f"tx_{int(datetime.now().timestamp() * 1000)}",
+                "title": str(body.get("title", "Transaction")).strip() or "Transaction",
+                "upi": str(body.get("upi", "kotak@upi")).strip() or "kotak@upi",
+                "type": tx_type,
+                "category": str(body.get("category") or ("Received" if tx_type == "credit" else "Sent")),
+                "amount": amt,
+                "dateGroup": str(body.get("dateGroup", "Today")).strip() or "Today",
+                "time": str(body.get("time", "Today, 12:00 PM")).strip() or "Today, 12:00 PM",
+                "utr": str(body.get("utr") or f"S{random.randint(10000000, 99999999)}").strip(),
+                "accountId": body.get("accountId", "acc_sav"),
+                "note": str(body.get("note", "")).strip(),
+                "status": "SUCCESS",
+                "disputed": bool(body.get("disputed", False)),
+            }
+            existing_idx = next((i for i, t in enumerate(state["transactions"]) if t["id"] == tx_id), None)
+            if existing_idx is not None:
+                state["transactions"][existing_idx] = payload_tx
+            else:
+                state["transactions"].insert(0, payload_tx)
+                if body.get("adjustBalance"):
+                    acc = state["accounts"][0]
+                    acc["balance"] = round(acc["balance"] + amt if tx_type == "credit" else max(0.0, acc["balance"] - amt), 2)
+            save_state(state)
+            self._send_json({"ok": True, "state": state})
+            return
+
+        if parsed.path == "/api/editor/tx/delete":
+            tx_id = body.get("id")
+            state["transactions"] = [t for t in state["transactions"] if t["id"] != tx_id]
+            save_state(state)
+            self._send_json({"ok": True, "state": state})
+            return
+
         if parsed.path == "/api/reset":
             state = get_initial_state()
             save_state(state)

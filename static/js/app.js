@@ -12,6 +12,7 @@ import { createBillsScreen } from './screens/bills.js';
 import { createCardsScreen } from './screens/cards.js';
 import { createMoneyScreen } from './screens/money.js';
 import { createProfileScreen } from './screens/profile.js';
+import { createEditorScreen } from './screens/editor.js';
 
 const APP_STATE = {
   isAuthenticated: false,
@@ -134,12 +135,14 @@ const billsScreens = createBillsScreen(ctx);
 const cardsScreens = createCardsScreen(ctx);
 const moneyScreens = createMoneyScreen(ctx);
 const profileScreens = createProfileScreen(ctx);
+const editorScreens = createEditorScreen(ctx);
 
 ctx.router = createRouter(APP_STATE, {
   login: authScreens.renderLogin,
   home: homeScreens.renderHome,
   overview: homeScreens.renderOverview,
   statement: historyScreens.renderStatement,
+  editor: editorScreens.renderEditor,
   fdrd: moneyScreens.renderMoney,
   invest: moneyScreens.renderMoney,
   money: moneyScreens.renderMoney,
@@ -168,6 +171,10 @@ document.getElementById('unlock-autolock-btn').onclick = () => {
   APP_STATE.isAuthenticated = false;
   authScreens.resetEntered();
   ctx.router.navigate('login', true);
+};
+document.getElementById('side-editor-btn').onclick = () => {
+  if (!APP_STATE.isAuthenticated) { showToast('Sign in first with MPIN ' + APP_STATE.mpin, 'info'); return; }
+  ctx.router.navigate('editor');
 };
 document.getElementById('side-theme-btn').onclick = ctx.toggleTheme;
 document.getElementById('side-reset-btn').onclick = async () => {
