@@ -1,0 +1,217 @@
+/**
+ * Application Bootstrap: hydrates state from Python SQLite API, registers screens & PWA SW.
+ */
+import { api } from './api.js';
+import { createRouter } from './router.js';
+import { closeSheet, showToast } from './ui.js';
+import { createAuthScreens } from './screens/auth.js';
+import { createHistoryScreen } from './screens/history.js';
+import { createHomeScreen } from './screens/home.js';
+import { createPayScreens } from './screens/pay.js';
+import { createBillsScreen } from './screens/bills.js';
+import { createCardsScreen } from './screens/cards.js';
+import { createMoneyScreen } from './screens/money.js';
+import { createProfileScreen } from './screens/profile.js';
+
+const APP_STATE = {
+  isAuthenticated: false,
+  balanceVisible: false,
+  activeRoute: 'login',
+  historyStack: [],
+  navDirection: 'forward',
+  mpin: '1234',
+  language: 'en',
+  theme: 'light',
+  dailyLimit: 100000,
+  spentToday: 6250,
+  autoLockSeconds: 90,
+  user: { name: 'Aarav Sharma', initials: 'AS', phone: '', email: '', crn: '', primaryUpi: '', upiIds: [], notifPrefs: {} },
+  accounts: [],
+  contacts: [],
+  transactions: [],
+  requests: [],
+  cards: [],
+  billers: [],
+  rechargePlans: [],
+  fds: [],
+  loans: [],
+  offers: [],
+  notifications: [],
+  flow: {
+    payMode: 'contact',
+    payee: null,
+    amount: '',
+    note: '',
+    selectedAccountId: 'acc_sav',
+    simulateFailure: false,
+    lastResult: null,
+    scanTab: 'scan',
+    torchOn: false,
+    txFilter: 'All',
+    txSearch: '',
+    selectedCardIdx: 0,
+    billCategory: 'Mobile',
+    mobileNumber: '9820455192',
+    mobileOperator: 'Jio Prepaid',
+    fdAmount: 50000,
+    fdMonths: 12,
+    emiLoanAmt: 300000,
+    emiRate: 10.5,
+    emiMonths: 24,
+  },
+};
+
+function hydrateState(serverState) {
+  if (!serverState) return;
+  Object.assign(APP_STATE, {
+    mpin: serverState.mpin,
+    language: serverState.language,
+    theme: serverState.theme,
+    dailyLimit: serverState.dailyLimit,
+    spentToday: serverState.spentToday,
+    autoLockSeconds: serverState.autoLockSeconds,
+    user: serverState.user,
+    accounts: serverState.accounts,
+    contacts: serverState.contacts,
+    transactions: serverState.transactions,
+    requests: serverState.requests,
+    cards: serverState.cards,
+    billers: serverState.billers,
+    rechargePlans: serverState.rechargePlans,
+    fds: serverState.fds,
+    loans: serverState.loans,
+    offers: serverState.offers,
+    notifications: serverState.notifications,
+  });
+  document.documentElement.setAttribute('data-theme', APP_STATE.theme);
+  syncSideHints();
+}
+
+function syncSideHints() {
+  const el = document.getElementById('side-mpin-hint');
+  if (el) el.textContent = APP_STATE.mpin;
+}
+
+let inactivityTimer = null;
+function resetInactivityTimer() {
+  clearTimeout(inactivityTimer);
+  if (!APP_STATE.isAuthenticated) return;
+  inactivityTimer = setTimeout(() => {
+    if (APP_STATE.isAuthenticated) {
+      document.getElementById('autolock-overlay').classList.remove('hidden');
+    }
+  }, APP_STATE.autoLockSeconds * 1000);
+}
+
+const ctx = {
+  state: APP_STATE,
+  hydrateState,
+  syncSideHints,
+  resetInactivityTimer,
+  router: null,
+  toggleTheme: async () => {
+    const next = APP_STATE.theme === 'light' ? 'dark' : 'light';
+    APP_STATE.theme = next;
+    document.documentElement.setAttribute('data-theme', next);
+    try { await api.updateProfile({ theme: next }); } catch (_) {}
+    ctx.router.renderCurrent();
+  },
+  logout: () => {
+    APP_STATE.isAuthenticated = false;
+    APP_STATE.historyStack = [];
+    authScreens.resetEntered();
+    ctx.router.navigate('login', true);
+    showToast('Logged out safely', 'info');
+  },
+  resetUpiPin: () => payScreens.resetUpiPin(),
+};
+
+const authScreens = createAuthScreens(ctx);
+const historyScreens = createHistoryScreen(ctx);
+const homeScreens = createHomeScreen(ctx, historyScreens.renderTxRowHtml, historyScreens.bindTxClicks);
+const payScreens = createPayScreens(ctx);
+const billsScreens = createBillsScreen(ctx);
+const cardsScreens = createCardsScreen(ctx);
+const moneyScreens = createMoneyScreen(ctx);
+const profileScreens = createProfileScreen(ctx);
+
+ctx.router = createRouter(APP_STATE, {
+  login: authScreens.renderLogin,
+  home: homeScreens.renderHome,
+  scan: payScreens.renderScan,
+  pay: payScreens.renderPay,
+  amount: payScreens.renderAmount,
+  pin: payScreens.renderPin,
+  processing: payScreens.renderProcessing,
+  result: payScreens.renderResult,
+  request: payScreens.renderRequest,
+  bills: billsScreens.renderBills,
+  history: historyScreens.renderHistory,
+  cards: cardsScreens.renderCards,
+  money: moneyScreens.renderMoney,
+  profile: profileScreens.renderProfile,
+});
+
+// Wire global shell controls
+document.getElementById('sheet-backdrop').addEventListener('click', (e) => {
+  if (e.target.id === 'sheet-backdrop') closeSheet();
+});
+document.querySelectorAll('.bottom-tabbar .tab-item').forEach((btn) => {
+  btn.onclick = () => ctx.router.navigate(btn.dataset.tab);
+});
+document.getElementById('unlock-autolock-btn').onclick = () => {
+  document.getElementById('autolock-overlay').classList.add('hidden');
+  APP_STATE.isAuthenticated = false;
+  authScreens.resetEntered();
+  ctx.router.navigate('login', true);
+};
+document.getElementById('side-theme-btn').onclick = ctx.toggleTheme;
+document.getElementById('side-reset-btn').onclick = async () => {
+  const res = await api.resetDemo();
+  hydrateState(res.state);
+  showToast('Demo SQLite database reset', 'info');
+  ctx.router.renderCurrent();
+};
+
+['click', 'touchstart', 'keydown', 'input'].forEach((evt) => {
+  document.addEventListener(evt, resetInactivityTimer, { passive: true });
+});
+
+document.addEventListener('keydown', (e) => {
+  if (document.getElementById('sheet-backdrop').classList.contains('open')) return;
+  if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+  if (APP_STATE.activeRoute === 'login') {
+    if (/^\d$/.test(e.key)) authScreens.pressMpinKey(e.key);
+    else if (e.key === 'Backspace') authScreens.pressMpinKey('del');
+  } else if (APP_STATE.activeRoute === 'pin') {
+    if (/^\d$/.test(e.key)) payScreens.pressUpiPin(e.key);
+    else if (e.key === 'Backspace') payScreens.pressUpiPin('del');
+    else if (e.key === 'Enter') payScreens.submitUpiPin();
+  }
+});
+
+function updateClock() {
+  const now = new Date();
+  const el = document.getElementById('status-clock');
+  if (el) el.textContent = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+}
+
+(async function bootstrap() {
+  updateClock();
+  setInterval(updateClock, 30000);
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+  try {
+    const res = await api.getState();
+    hydrateState(res.state);
+  } catch (err) {
+    showToast('Run python server.py to enable SQLite persistence', 'error');
+  }
+  APP_STATE.activeRoute = 'login';
+  window.location.hash = '#/login';
+  ctx.router.renderCurrent();
+  setTimeout(() => {
+    document.getElementById('splash-overlay').classList.add('hidden');
+  }, 1150);
+})();

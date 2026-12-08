@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+kotak_demo.db
+.DS_Store
