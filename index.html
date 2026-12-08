@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#003874" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Kotak811 &amp; UPI — Mobile Banking App</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="static/assets/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="static/css/tokens.css" />
+  <link rel="stylesheet" href="static/css/shell.css" />
+  <link rel="stylesheet" href="static/css/components.css" />
+  <link rel="stylesheet" href="static/css/screens.css" />
+</head>
+<body>
+  <div class="stage">
+    <!-- Realistic Phone Shell -->
+    <div class="phone-frame" id="phone-frame">
+      <div class="phone-notch" aria-hidden="true"></div>
+
+      <div class="status-bar" id="status-bar">
+        <span id="status-clock">09:41</span>
+        <div class="status-icons" aria-hidden="true">
+          <svg width="15" height="12" viewBox="0 0 16 12" fill="currentColor"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="4" y="5" width="3" height="7" rx="1"/><rect x="8" y="3" width="3" height="9" rx="1"/><rect x="12" y="0" width="3" height="12" rx="1"/></svg>
+          <svg width="15" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="19.5" r="1" fill="currentColor"/></svg>
+          <svg width="22" height="12" viewBox="0 0 26 13" fill="none"><rect x="1" y="1" width="21" height="11" rx="3" stroke="currentColor" stroke-width="1.6"/><rect x="3" y="3" width="15" height="7" rx="1.5" fill="currentColor"/><path d="M23.5 4.5v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </div>
+      </div>
+
+      <main class="app-viewport" id="app-viewport">
+        <div id="screen-host" class="screen-layer"></div>
+        <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+        <div id="sheet-backdrop" class="sheet-backdrop" role="dialog" aria-modal="true">
+          <div class="bottom-sheet" id="bottom-sheet">
+            <div class="sheet-handle"></div>
+            <div id="sheet-content"></div>
+          </div>
+        </div>
+
+        <div id="splash-overlay" class="fullscreen-overlay">
+          <div class="splash-badge">
+            <div class="brand-logo-wrap" id="splash-logo-wrap">
+              <img id="bank-logo" src="static/assets/kotak-logo.png" alt="kotak"
+                   onerror="this.parentElement.classList.add('use-fallback');" />
+              <span class="brand-logo-fallback" aria-label="kotak">
+                <svg width="128" height="36" viewBox="0 0 140 38" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="16" cy="19" r="14" fill="#ED1C24"/>
+                  <path d="M10 19c0-4 6-7 6 0s6 4 6 0" stroke="#FFFFFF" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+                  <text x="36" y="27" font-family="Poppins, Inter, sans-serif" font-weight="800" font-size="27" letter-spacing="-1" fill="#ED1C24">kotak</text>
+                </svg>
+              </span>
+            </div>
+          </div>
+          <div class="splash-tag">Kotak811 &bull; UPI &bull; Python + SQLite Demo</div>
+        </div>
+
+        <div id="autolock-overlay" class="fullscreen-overlay hidden" style="background: rgba(10, 18, 34, 0.92); color: #fff; text-align:center;">
+          <div style="width:64px;height:64px;border-radius:20px;background:rgba(237,28,36,0.18);color:#ED1C24;display:flex;align-items:center;justify-content:center;margin-bottom:16px;">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </div>
+          <h3 style="margin:0 0 8px;font-family:var(--font-display);">Session Locked</h3>
+          <p style="margin:0 0 22px;font-size:13px;color:#CBD5E1;max-width:260px;">
+            For your security, your Kotak demo session locked after inactivity.
+          </p>
+          <button class="btn btn-primary btn-block" style="max-width:240px;" id="unlock-autolock-btn">Unlock with MPIN</button>
+        </div>
+      </main>
+
+      <nav class="bottom-tabbar hidden" id="bottom-tabbar" aria-label="Primary Navigation">
+        <button class="tab-item" data-tab="home">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1V9.5z"/></svg>
+          <span data-i18n="tab_home">Home</span>
+        </button>
+        <button class="tab-item" data-tab="pay">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          <span data-i18n="tab_pay">Pay</span>
+        </button>
+        <button class="tab-item" data-tab="cards">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+          <span data-i18n="tab_cards">Cards</span>
+        </button>
+        <button class="tab-item" data-tab="money">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M5 20V10l7-5 7 5v10M9 20v-5h6v5"/></svg>
+          <span data-i18n="tab_money">Money</span>
+        </button>
+        <button class="tab-item" data-tab="profile">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+          <span data-i18n="tab_profile">Profile</span>
+        </button>
+      </nav>
+
+      <div class="gesture-bar" id="gesture-bar" aria-hidden="true"></div>
+    </div>
+
+    <!-- Desktop Companion Controls -->
+    <aside class="desktop-side-info" aria-label="Demo Controls">
+      <h4>Kotak811 Python App</h4>
+      <p>Multi-file mobile web app backed by <code>server.py</code> &amp; SQLite persistence.</p>
+      <p><strong>Demo MPIN:</strong> <code id="side-mpin-hint">1234</code></p>
+      <button class="btn btn-outline btn-sm btn-block" id="side-theme-btn">Toggle Dark Mode</button>
+      <button class="btn btn-soft btn-sm btn-block" id="side-reset-btn">Reset Demo Database</button>
+      <p style="font-size:11.5px; color:var(--text-muted);">
+        Tip: Open the Phone URL printed by <code>server.py</code> on your mobile browser &amp; tap <em>Add to Home Screen</em>.
+      </p>
+    </aside>
+  </div>
+
+  <script type="module" src="static/js/app.js"></script>
+</body>
+</html>
