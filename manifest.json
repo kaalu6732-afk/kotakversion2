@@ -5,13 +5,13 @@
   "start_url": "./#/login",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#003874",
-  "theme_color": "#003874",
+  "background_color": "#FF004B",
+  "theme_color": "#FF004B",
   "icons": [
     {
-      "src": "static/assets/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "static/assets/kotak-new-logo.webp",
+      "sizes": "204x192",
+      "type": "image/webp",
       "purpose": "any maskable"
     }
   ]
