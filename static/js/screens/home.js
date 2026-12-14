@@ -24,17 +24,25 @@ export function createHomeScreen(ctx, renderTxRowHtml, bindTxClicks, openStateme
     document.getElementById('confirm-add-money').onclick = async () => {
       const amt = parseFloat(document.getElementById('add-money-amt').value);
       if (isNaN(amt) || amt <= 0) { showToast('Enter a valid amount', 'error'); return; }
-      ctx.state.accounts[0].balance = +(ctx.state.accounts[0].balance + amt).toFixed(2);
-      ctx.state.transactions.unshift({
-        id: 'tx_' + Date.now(), title: 'Add Money (UPI)', upi: ctx.state.user.primaryUpi, type: 'credit',
-        category: 'Received', amount: amt, dateGroup: 'Today',
-        time: 'Today, ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        utr: 'S' + Math.floor(10000000 + Math.random() * 89999999), accountId: 'acc_sav',
-        note: 'Self Account Load', status: 'SUCCESS', disputed: false,
-      });
-      closeSheet();
-      showToast(`${formatINR(amt)} added to Kotak811!`, 'success');
-      ctx.router.renderCurrent();
+      try {
+        const res = await api.saveTransaction({
+          title: 'Add Money (UPI)',
+          upi: ctx.state.user.primaryUpi,
+          type: 'credit',
+          category: 'Received',
+          amount: amt,
+          dateGroup: 'Today',
+          time: 'Today, ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          note: 'Self Account Load',
+          adjustBalance: true,
+        });
+        ctx.hydrateState(res.state);
+        closeSheet();
+        showToast(`${formatINR(amt)} added to Kotak811!`, 'success');
+        ctx.router.renderCurrent();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
     };
   }
 

@@ -21,7 +21,7 @@ export function createAuthScreens(ctx) {
       try {
         await api.login({ mpin: enteredMpin });
         enteredMpin = '';
-        ctx.state.isAuthenticated = true;
+        ctx.setAuthenticated(true);
         ctx.state.historyStack = [];
         ctx.resetInactivityTimer();
         showToast('Welcome back, ' + ctx.state.user.name.split(' ')[0], 'success');
@@ -56,7 +56,7 @@ export function createAuthScreens(ctx) {
       await api.login({ biometric: true });
       closeSheet();
       enteredMpin = '';
-      ctx.state.isAuthenticated = true;
+      ctx.setAuthenticated(true);
       ctx.state.historyStack = [];
       ctx.resetInactivityTimer();
       showToast('Authenticated with Biometrics', 'success');

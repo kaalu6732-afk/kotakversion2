@@ -324,7 +324,7 @@ class KotakAppHandler(SimpleHTTPRequestHandler):
             if biometric or mpin == state["mpin"]:
                 self._send_json({"ok": True})
             else:
-                self._send_json({"ok": False, "error": f"Incorrect MPIN. Demo MPIN is {state['mpin']}"}, 401)
+                self._send_json({"ok": False, "error": "Incorrect MPIN. Please try again."}, 401)
             return
 
         if parsed.path == "/api/auth/mpin":

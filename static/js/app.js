@@ -93,12 +93,18 @@ function syncSideHints() {
   if (el) el.textContent = APP_STATE.mpin;
 }
 
+function setAuthenticated(val) {
+  APP_STATE.isAuthenticated = !!val;
+  try { sessionStorage.setItem('kotak811_session_auth', val ? '1' : '0'); } catch (_) {}
+}
+
 let inactivityTimer = null;
 function resetInactivityTimer() {
   clearTimeout(inactivityTimer);
   if (!APP_STATE.isAuthenticated) return;
   inactivityTimer = setTimeout(() => {
     if (APP_STATE.isAuthenticated) {
+      setAuthenticated(false);
       document.getElementById('autolock-overlay').classList.remove('hidden');
     }
   }, APP_STATE.autoLockSeconds * 1000);
@@ -108,6 +114,7 @@ const ctx = {
   state: APP_STATE,
   hydrateState,
   syncSideHints,
+  setAuthenticated,
   resetInactivityTimer,
   router: null,
   toggleTheme: async () => {
@@ -118,7 +125,7 @@ const ctx = {
     ctx.router.renderCurrent();
   },
   logout: () => {
-    APP_STATE.isAuthenticated = false;
+    setAuthenticated(false);
     APP_STATE.historyStack = [];
     authScreens.resetEntered();
     ctx.router.navigate('login', true);
@@ -168,7 +175,7 @@ document.querySelectorAll('.bottom-tabbar .tab-item').forEach((btn) => {
 });
 document.getElementById('unlock-autolock-btn').onclick = () => {
   document.getElementById('autolock-overlay').classList.add('hidden');
-  APP_STATE.isAuthenticated = false;
+  setAuthenticated(false);
   authScreens.resetEntered();
   ctx.router.navigate('login', true);
 };
@@ -215,9 +222,19 @@ function updateClock() {
   } catch (err) {
     showToast('Using offline demo storage', 'info');
   }
-  const startRaw = (window.location.hash || '#/login').replace(/^#\/?/, '');
-  APP_STATE.activeRoute = startRaw === 'editor' ? 'editor' : 'login';
-  if (APP_STATE.activeRoute !== 'editor') window.location.hash = '#/login';
+  let hasSession = false;
+  try { hasSession = sessionStorage.getItem('kotak811_session_auth') === '1'; } catch (_) {}
+  APP_STATE.isAuthenticated = hasSession;
+  const startRaw = (window.location.hash || '#/login').replace(/^#\/?/, '') || 'home';
+  if (startRaw === 'editor') {
+    APP_STATE.activeRoute = 'editor';
+  } else if (hasSession) {
+    APP_STATE.activeRoute = startRaw === 'login' ? 'home' : startRaw;
+    resetInactivityTimer();
+  } else {
+    APP_STATE.activeRoute = 'login';
+    window.location.hash = '#/login';
+  }
   ctx.router.renderCurrent();
   setTimeout(() => {
     document.getElementById('splash-overlay').classList.add('hidden');

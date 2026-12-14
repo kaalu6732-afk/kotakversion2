@@ -119,6 +119,7 @@ async function callServer(url, options = {}) {
   if (!res.ok || data.ok === false) {
     throw new Error(data.error || `Request failed (${res.status})`);
   }
+  if (data.state) writeLocalState(data.state);
   return data;
 }
 
@@ -140,7 +141,7 @@ export const api = {
       if (!useLocalFallback) throw e;
       const s = readLocalState();
       if (payload.biometric || String(payload.mpin) === s.mpin) return { ok: true };
-      throw new Error(`Incorrect MPIN. Demo MPIN is ${s.mpin}`);
+      throw new Error('Incorrect MPIN. Please try again.');
     }
   },
   async changeMpin(mpin) {
