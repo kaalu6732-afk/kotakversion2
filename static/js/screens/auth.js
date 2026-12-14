@@ -104,7 +104,7 @@ export function createAuthScreens(ctx) {
             ${escapeHtml((u.name || '').toUpperCase())}
           </div>
           <div style="font-size:11.5px; color:var(--text-muted); margin-top:2px;">
-            CRN ${maskedCrn} &bull; Demo: <strong>${escapeHtml(ctx.state.mpin)}</strong>
+            CRN ${maskedCrn}
           </div>
 
           <div class="pin-dots" id="login-dots">
