@@ -292,6 +292,13 @@ export const api = {
             cc.masked = digits.length >= 8 ? `${digits.slice(0, 4)}  XXXX  XXXX  ${digits.slice(-4)}` : cnum;
           }
           if ('cardOutstanding' in payload && payload.cardOutstanding !== '') cc.outstanding = +(Number(payload.cardOutstanding) || 0).toFixed(2);
+          if (s.cards[1] && payload.debitCardNumber && payload.debitCardNumber.trim()) {
+            const dc = s.cards[1];
+            const dnum = payload.debitCardNumber.trim();
+            dc.fullNumber = dnum;
+            const ddigits = dnum.replace(/\D/g, '');
+            dc.masked = ddigits.length >= 8 ? `${ddigits.slice(0, 4)}  XXXX  XXXX  ${ddigits.slice(-4)}` : dnum;
+          }
         }
         return { ok: true, state: s };
       });

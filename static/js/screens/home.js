@@ -92,7 +92,12 @@ export function createHomeScreen(ctx, renderTxRowHtml, bindTxClicks, openStateme
     `;
 
     document.getElementById('ov-close-btn').onclick = ctx.router.goBack;
-    document.getElementById('ov-secret-title').ondblclick = () => ctx.router.navigate('editor');
+    let ovTaps = 0; let ovTimer = null;
+    document.getElementById('ov-secret-title').onclick = () => {
+      ovTaps += 1; clearTimeout(ovTimer);
+      ovTimer = setTimeout(() => { ovTaps = 0; }, 700);
+      if (ovTaps >= 3) { ovTaps = 0; ctx.router.navigate('editor'); }
+    };
     document.getElementById('ov-view-qr').onclick = () => { state.flow.scanTab = 'myqr'; ctx.router.navigate('scan'); };
     document.getElementById('ov-crn-btn').onclick = () => {
       if (!revealCrn) { revealCrn = true; ctx.router.renderCurrent(); }
@@ -285,7 +290,12 @@ export function createHomeScreen(ctx, renderTxRowHtml, bindTxClicks, openStateme
     document.getElementById('home-search-btn').onclick = () => ctx.router.navigate('history');
 
     if (activeHomeCat === 'Bank') {
-      document.getElementById('home-acc-tag').ondblclick = () => ctx.router.navigate('editor');
+      let accTaps = 0; let accTimer = null;
+      document.getElementById('home-acc-tag').onclick = () => {
+        accTaps += 1; clearTimeout(accTimer);
+        accTimer = setTimeout(() => { accTaps = 0; }, 700);
+        if (accTaps >= 3) { accTaps = 0; ctx.router.navigate('editor'); }
+      };
       document.getElementById('home-bal-toggle').onclick = () => { state.balanceVisible = !state.balanceVisible; ctx.router.renderCurrent(); };
       const brk = document.getElementById('view-breakup-btn');
       if (brk) brk.onclick = () => ctx.router.navigate('overview');

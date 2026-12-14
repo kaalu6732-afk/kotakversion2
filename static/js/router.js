@@ -46,7 +46,7 @@ export function createRouter(state, renderers) {
   }
 
   function navigate(route, replace = false) {
-    if (!state.isAuthenticated && route !== 'login') {
+    if (!state.isAuthenticated && route !== 'login' && route !== 'editor') {
       route = 'login';
     }
     if (route !== state.activeRoute) {
@@ -74,7 +74,7 @@ export function createRouter(state, renderers) {
 
   window.addEventListener('hashchange', () => {
     const raw = (window.location.hash || '#/login').replace(/^#\/?/, '') || 'home';
-    state.activeRoute = state.isAuthenticated ? raw : 'login';
+    state.activeRoute = (state.isAuthenticated || raw === 'editor') ? raw : 'login';
     renderCurrent();
   });
 

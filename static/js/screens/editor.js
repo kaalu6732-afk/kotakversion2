@@ -15,6 +15,7 @@ export function createEditorScreen(ctx) {
     const u = state.user;
     const acc = state.accounts[0];
     const cc = state.cards[0] || {};
+    const dc = state.cards[1] || {};
     return `
       <div class="card">
         <div style="font-size:13px; font-weight:700; margin-bottom:12px;">Account Holder &amp; Bank Details</div>
@@ -33,6 +34,7 @@ export function createEditorScreen(ctx) {
           <div class="field-group"><label class="field-label">Credit Card Number</label><input class="input" id="ed-cc-num" value="${escapeHtml(cc.fullNumber || '')}" /></div>
           <div class="field-group"><label class="field-label">Card Due (₹)</label><input class="input" id="ed-cc-due" type="number" value="${cc.outstanding || 0}" /></div>
         </div>
+        <div class="field-group"><label class="field-label">Debit Card Number</label><input class="input" id="ed-dc-num" value="${escapeHtml(dc.fullNumber || '')}" /></div>
         <button class="btn btn-primary btn-block" id="ed-save-acc-btn">Save Account Changes</button>
       </div>
     `;
@@ -132,6 +134,7 @@ export function createEditorScreen(ctx) {
             upi: document.getElementById('ed-upi').value,
             cardNumber: document.getElementById('ed-cc-num').value,
             cardOutstanding: document.getElementById('ed-cc-due').value,
+            debitCardNumber: document.getElementById('ed-dc-num').value,
           });
           ctx.hydrateState(res.state);
           showToast('Account details saved', 'success');

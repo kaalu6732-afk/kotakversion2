@@ -172,10 +172,6 @@ document.getElementById('unlock-autolock-btn').onclick = () => {
   authScreens.resetEntered();
   ctx.router.navigate('login', true);
 };
-document.getElementById('side-editor-btn').onclick = () => {
-  if (!APP_STATE.isAuthenticated) { showToast('Sign in first with MPIN ' + APP_STATE.mpin, 'info'); return; }
-  ctx.router.navigate('editor');
-};
 document.getElementById('side-theme-btn').onclick = ctx.toggleTheme;
 document.getElementById('side-reset-btn').onclick = async () => {
   const res = await api.resetDemo();
@@ -219,8 +215,9 @@ function updateClock() {
   } catch (err) {
     showToast('Using offline demo storage', 'info');
   }
-  APP_STATE.activeRoute = 'login';
-  window.location.hash = '#/login';
+  const startRaw = (window.location.hash || '#/login').replace(/^#\/?/, '');
+  APP_STATE.activeRoute = startRaw === 'editor' ? 'editor' : 'login';
+  if (APP_STATE.activeRoute !== 'editor') window.location.hash = '#/login';
   ctx.router.renderCurrent();
   setTimeout(() => {
     document.getElementById('splash-overlay').classList.add('hidden');

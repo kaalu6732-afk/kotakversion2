@@ -546,6 +546,12 @@ class KotakAppHandler(SimpleHTTPRequestHandler):
                     cc["masked"] = f"{digits[:4]}  XXXX  XXXX  {digits[-4:]}" if len(digits) >= 8 else cnum
                 if "cardOutstanding" in body:
                     cc["outstanding"] = round(float(body["cardOutstanding"] or 0), 2)
+                if len(state["cards"]) > 1 and "debitCardNumber" in body and str(body["debitCardNumber"]).strip():
+                    dc = state["cards"][1]
+                    dnum = str(body["debitCardNumber"]).strip()
+                    dc["fullNumber"] = dnum
+                    ddigits = "".join(ch for ch in dnum if ch.isdigit())
+                    dc["masked"] = f"{ddigits[:4]}  XXXX  XXXX  {ddigits[-4:]}" if len(ddigits) >= 8 else dnum
             save_state(state)
             self._send_json({"ok": True, "state": state})
             return
