@@ -1,0 +1,8 @@
+{
+  "appId": "com.kaalu.kotak811demo",
+  "appName": "Kotak811 Demo",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  }
+}
