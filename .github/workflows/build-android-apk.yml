@@ -31,13 +31,33 @@ jobs:
         run: npx cap add android
       - name: Sync Capacitor assets
         run: npx cap sync android
-      - name: Build debug APK
+      - name: Generate native launcher icons
+        run: npm run android:icons
+      - name: Build release APK
         working-directory: android
-        run: ./gradlew assembleDebug
-      - name: Upload APK artifact
+        run: ./gradlew assembleRelease
+      - name: Sign and verify release APK
+        working-directory: android
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="app/build/outputs/apk/release/app-release-unsigned.apk"
+          if [ ! -f "$APK" ]; then
+            APK="app/build/outputs/apk/release/app-release.apk"
+          fi
+          KEYSTORE="$RUNNER_TEMP/kotak-release.keystore"
+          STORE_PASS="$(openssl rand -hex 24)"
+          keytool -genkeypair -v -keystore "$KEYSTORE" -storepass "$STORE_PASS" -keypass "$STORE_PASS" -alias kotakdemo -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Kotak Demo, OU=Android, O=Demo, L=India, ST=UP, C=IN"
+          ZIPALIGN="$(find "$ANDROID_HOME/build-tools" -name zipalign -type f | sort -V | tail -1)"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)"
+          "$ZIPALIGN" -f 4 "$APK" app/build/outputs/apk/release/kotak811-demo-aligned.apk
+          "$APKSIGNER" sign --ks "$KEYSTORE" --ks-key-alias kotakdemo --ks-pass "pass:$STORE_PASS" --key-pass "pass:$STORE_PASS" --out app/build/outputs/apk/release/kotak811-demo-release.apk app/build/outputs/apk/release/kotak811-demo-aligned.apk
+          "$APKSIGNER" verify --verbose app/build/outputs/apk/release/kotak811-demo-release.apk
+          "$ANDROID_HOME/build-tools/$(basename "$(dirname "$APKSIGNER")")/aapt" dump badging app/build/outputs/apk/release/kotak811-demo-release.apk | grep -E "package:|application-label:|application-icon"
+      - name: Upload installable release APK
         uses: actions/upload-artifact@v4
         with:
-          name: kotak811-demo-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: kotak811-demo-release-apk
+          path: android/app/build/outputs/apk/release/kotak811-demo-release.apk
           if-no-files-found: error
           retention-days: 30

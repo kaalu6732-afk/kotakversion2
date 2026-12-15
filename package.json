@@ -5,11 +5,13 @@
   "type": "module",
   "scripts": {
     "build:web": "node scripts/prepare-web.mjs",
-    "android:sync": "npx cap sync android"
+    "android:sync": "npx cap sync android",
+    "android:icons": "node scripts/generate-android-icons.mjs"
   },
   "dependencies": {
     "@capacitor/android": "6.2.1",
-    "@capacitor/core": "6.2.1"
+    "@capacitor/core": "6.2.1",
+    "sharp": "^0.33.5"
   },
   "devDependencies": {
     "@capacitor/cli": "6.2.1"
