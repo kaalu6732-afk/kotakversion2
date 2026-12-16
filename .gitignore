@@ -2,3 +2,7 @@ __pycache__/
 *.pyc
 kotak_demo.db
 .DS_Store
+static.zip
+node_modules/
+www/
+android/

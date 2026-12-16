@@ -1,18 +1,30 @@
 {
   "name": "Kotak811 & UPI Demo",
   "short_name": "Kotak811",
-  "description": "Mobile-first Kotak811 & UPI banking demo app powered by Python + SQLite.",
+  "description": "Mobile-first Kotak811 & UPI banking demo app.",
   "start_url": "./#/login",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#FF004B",
-  "theme_color": "#FF004B",
+  "background_color": "#F00C38",
+  "theme_color": "#F00C38",
   "icons": [
     {
-      "src": "static/assets/kotak-new-logo.webp",
-      "sizes": "204x192",
-      "type": "image/webp",
-      "purpose": "any maskable"
+      "src": "static/assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "static/assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "static/assets/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

@@ -1,5 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
-  <rect width="120" height="120" rx="28" fill="#003874"/>
-  <circle cx="60" cy="60" r="36" fill="#ED1C24"/>
-  <path d="M40 60c0-11 20-19 20 0s20 11 20 0" stroke="#FFFFFF" stroke-width="7.5" fill="none" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#F00C38"/>
+  <circle cx="256" cy="198" r="136" fill="#001A66"/>
+  <path d="M256 198c-32-48-90-44-90 0s58 48 90 0c32-48 88-42 88-4M256 198c32 48 88 42 88 8"
+        fill="none" stroke="#FFFFFF" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="324" y="186" width="42" height="24" fill="#001A66"/>
+  <polygon points="243,134 268,124 268,266 243,276" fill="#F00C38"/>
+  <text x="148" y="398" font-family="Poppins, Inter, Arial, sans-serif" font-weight="800" font-size="48" fill="#FFFFFF">kotak</text>
+  <circle cx="295" cy="374" r="9" fill="#FFFFFF"/>
+  <circle cx="291" cy="396" r="9.5" fill="#FFFFFF"/>
+  <path d="M319 364l-13 43M338 364l-13 43" stroke="#FFFFFF" stroke-width="8.5" stroke-linecap="round"/>
 </svg>

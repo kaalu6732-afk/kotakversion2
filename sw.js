@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kotak811-demo-v7';
+const CACHE_NAME = 'kotak811-demo-v8';
 const ASSETS = [
   './',
   './index.html',
@@ -12,7 +12,11 @@ const ASSETS = [
   './static/js/icons.js',
   './static/js/ui.js',
   './static/js/router.js',
-  './static/assets/kotak-new-logo.webp'
+  './static/assets/icon.svg',
+  './static/assets/icon-180.png',
+  './static/assets/icon-192.png',
+  './static/assets/icon-512.png',
+  './static/assets/icon-512-maskable.png'
 ];
 
 self.addEventListener('install', (event) => {
