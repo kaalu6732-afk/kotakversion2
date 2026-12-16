@@ -6,6 +6,22 @@ const root = 'android/app/src/main/res';
 const source = 'static/assets/icon-512.png';
 if (!fs.existsSync(source)) throw new Error(`Missing launcher artwork: ${source}`);
 
+// Remove all default Capacitor / Android robot launcher resources (including drawable-v24/*.xml)
+// so no vector XML drawable can override our PNG foreground.
+function removeExistingLauncherFiles(dir) {
+  if (!fs.existsSync(dir)) return;
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      removeExistingLauncherFiles(full);
+    } else if (/^ic_launcher/.test(entry.name)) {
+      fs.unlinkSync(full);
+      console.log(`Removed default launcher resource: ${full}`);
+    }
+  }
+}
+removeExistingLauncherFiles(root);
+
 const metadata = await sharp(source).metadata();
 if (!metadata.width || !metadata.height) throw new Error('Invalid launcher artwork');
 const side = Math.max(metadata.width, metadata.height);
@@ -27,13 +43,13 @@ for (const [density, size] of Object.entries(sizes)) {
   fs.writeFileSync(path.join(dir, 'ic_launcher_round.png'), png);
 }
 
-// Adaptive foreground stays inside Android's 108dp safe zone while #F00C38 background fills edges cleanly.
+// Adaptive foreground fits inside Android's 72dp safe zone (350/512) with matching #F00C38 background.
 const drawable = path.join(root, 'drawable-nodpi');
 fs.mkdirSync(drawable, { recursive: true });
 const foreground = await sharp({
   create: { width: 512, height: 512, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } }
 }).composite([{
-  input: await sharp(square).resize(380, 380, { fit: 'fill' }).png().toBuffer(),
+  input: await sharp(square).resize(350, 350, { fit: 'fill' }).png().toBuffer(),
   gravity: 'centre'
 }]).png().toBuffer();
 fs.writeFileSync(path.join(drawable, 'ic_launcher_foreground.png'), foreground);
@@ -66,4 +82,4 @@ if (/android:roundIcon="[^"]*"/.test(manifest)) {
   manifest = manifest.replace(/(<application\b)/, '$1 android:roundIcon="@mipmap/ic_launcher_round"');
 }
 fs.writeFileSync(manifestPath, manifest);
-console.log('Generated exact Kotak811 launcher icons for all Android densities.');
+console.log('Generated clean Kotak811 PNG launcher icons with default Android robot XMLs removed.');

@@ -32,7 +32,14 @@ jobs:
       - name: Sync Capacitor assets
         run: npx cap sync android
       - name: Generate native launcher icons
-        run: npm run android:icons
+        run: |
+          npm run android:icons
+          echo "=== Verifying launcher icon files ==="
+          find android/app/src/main/res -name "ic_launcher*" | sort
+          if find android/app/src/main/res/drawable* -name "ic_launcher*.xml" 2>/dev/null | grep -q .; then
+            echo "ERROR: Default Android robot XML still exists!"
+            exit 1
+          fi
       - name: Build release APK
         working-directory: android
         run: ./gradlew assembleRelease
